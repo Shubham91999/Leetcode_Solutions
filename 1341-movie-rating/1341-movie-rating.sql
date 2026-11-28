@@ -6,35 +6,29 @@
 
 */
 (SELECT 
-    t1.name AS results
+    u.name AS results
 FROM
-    Users t1
+    Users u
 JOIN
-    (SELECT
-        user_id,
-        COUNT(*) AS rating_count,
-        RANK() OVER (ORDER BY COUNT(*) DESC) AS rnk
-    FROM MovieRating
-    GROUP BY user_id) AS t2
-ON
-    t1.user_id = t2.user_id
-WHERE
-    t2.rnk = 1
+    MovieRating m
+USING   
+    (user_id)
+GROUP BY
+    m.user_id
 ORDER BY
-    t1.name
-LIMIT 1
-)
-UNION ALL
+    COUNT(m.user_id) DESC, u.name
+LIMIT 1)
+UNION ALL 
 (SELECT 
     m.title AS results
 FROM
-    MovieRating mr
-JOIN
     Movies m
-ON  
-    mr.movie_id = m.movie_id
-WHERE 
-    DATE_FORMAT(created_at, '%Y-%m') = '2020-02'
+JOIN 
+    MovieRating mr
+ON
+    m.movie_id = mr.movie_id
+WHERE
+    created_at BETWEEN '2020-02-01' AND '2020-02-29'
 GROUP BY
     mr.movie_id
 ORDER BY
