@@ -5,19 +5,18 @@
 
 */
 
-SELECT
-    a.visited_on,
-    SUM(amount) AS amount,
-    ROUND(SUM(amount)/7, 2) AS average_amount
+SELECT 
+    visited_on, 
+    amount,
+    ROUND(amount/7, 2) AS average_amount
 FROM
-    (SELECT DISTINCT visited_on FROM Customer) AS a 
-JOIN
-    Customer b
-ON
-    DATEDIFF(a.visited_on, b.visited_on) BETWEEN 0 AND 6
-GROUP BY
-    a.visited_on
-HAVING 
-    COUNT(DISTINCT b.visited_on) = 7
-ORDER BY
-    a.visited_on
+    (
+        SELECT 
+            DISTINCT visited_on,
+            SUM(amount) OVER (ORDER BY visited_on RANGE BETWEEN INTERVAL 6 DAY PRECEDING AND CURRENT ROW) AS amount,
+            MIN(visited_on) OVER() AS 1st_date
+        FROM
+            Customer
+    ) AS sub
+WHERE 
+    visited_on >= 1st_date + 6
