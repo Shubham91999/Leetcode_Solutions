@@ -13,6 +13,7 @@ WHERE
     FROM
         Employee)
 */
+/*
 SELECT MAX(salary) AS SecondHighestSalary
 FROM (
     SELECT salary,
@@ -20,3 +21,11 @@ FROM (
     FROM Employee
 ) t
 WHERE rnk = 2;
+*/
+
+SELECT (
+    SELECT DISTINCT salary
+    FROM Employee
+    ORDER BY salary DESC
+    LIMIT 1 OFFSET 1
+) AS SecondHighestSalary;
