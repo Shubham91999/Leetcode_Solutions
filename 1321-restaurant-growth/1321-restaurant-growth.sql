@@ -4,7 +4,7 @@
 - Order by visited_on ASC
 
 */
-
+/*
 SELECT
     a.visited_on,
     SUM(amount) AS amount,
@@ -24,3 +24,17 @@ HAVING
     COUNT(DISTINCT b.visited_on) = 7
 ORDER BY
     a.visited_on
+*/
+SELECT
+    t.visited_on, 
+    t.amount,
+    ROUND(t.amount/7, 2) AS average_amount
+FROM
+    (SELECT
+        DISTINCT visited_on,
+        SUM(amount) OVER (ORDER BY visited_on RANGE BETWEEN INTERVAL 6 DAY PRECEDING AND CURRENT ROW) AS amount,
+        MIN(visited_on) OVER() AS first_date
+    FROM
+        Customer) AS t
+WHERE 
+    visited_on >= first_date + 6
