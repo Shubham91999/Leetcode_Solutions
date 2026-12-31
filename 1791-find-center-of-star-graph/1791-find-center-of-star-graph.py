@@ -1,0 +1,21 @@
+"""
+- star graph -> 1 to n nodes
+- edges -> n-1 that connect center node with every other node
+
+- center node would be having n-1 edges
+
+- 
+"""
+
+
+class Solution:
+    def findCenter(self, edges: list[list[int]]) -> int:
+        counter = defaultdict(int)
+        n = len(edges)
+        for u, v in edges:
+            counter[u] += 1
+            counter[v] += 1
+        
+        for node, count in counter.items():
+            if count == n:
+                return node
